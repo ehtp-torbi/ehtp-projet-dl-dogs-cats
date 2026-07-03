@@ -21,7 +21,7 @@ st.write("Téléversez une image de chat ou de chien pour obtenir la prédiction
 uploaded_file = st.file_uploader("Choisissez une image...", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
-    # Charger et afficher l'image
+    # Charger et convertir l'image en RGB (gère le canal Alpha des PNG et le Noir & Blanc)
     img = Image.open(uploaded_file).convert('RGB')
     st.image(img, caption="Image chargée", use_container_width=True)
     
@@ -35,10 +35,19 @@ if uploaded_file is not None:
     with st.spinner("Analyse en cours..."):
         prediction = model.predict(img_array)[0][0]
     
+    # Seuil de confiance minimal (ex: 80%) pour accepter la prédiction
+    MIN_CONFIDENCE = 80.0
+    
     # Interprétation de la prédiction binaire (classe 1 = Chien, classe 0 = Chat)
     if prediction > 0.5:
         confidence = prediction * 100
-        st.success(f"🐶 C'est un **Chien** ! (Confiance : {confidence:.2f}%)")
+        if confidence >= MIN_CONFIDENCE:
+            st.success(f"🐶 C'est un **Chien** ! (Confiance : {confidence:.2f}%)")
+        else:
+            st.warning(f"⚠️ **Prédiction incertaine**. Le modèle penche pour un **Chien** (Confiance : {confidence:.2f}%), mais l'image n'est peut-être pas un chat ou un chien.")
     else:
         confidence = (1 - prediction) * 100
-        st.success(f"🐱 C'est un **Chat** ! (Confiance : {confidence:.2f}%)")
+        if confidence >= MIN_CONFIDENCE:
+            st.success(f"🐱 C'est un **Chat** ! (Confiance : {confidence:.2f}%)")
+        else:
+            st.warning(f"⚠️ **Prédiction incertaine**. Le modèle penche pour un **Chat** (Confiance : {confidence:.2f}%), mais l'image n'est peut-être pas un chat ou un chien.")
