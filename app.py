@@ -22,7 +22,7 @@ uploaded_file = st.file_uploader("Choisissez une image...", type=["jpg", "jpeg",
 
 if uploaded_file is not None:
     # Charger et afficher l'image
-    img = Image.open(uploaded_file)
+    img = Image.open(uploaded_file).convert('RGB')
     st.image(img, caption="Image chargée", use_container_width=True)
     
     # Prétraitement de l'image pour le modèle (150x150 pixels et normalisation [0, 1])
